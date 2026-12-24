@@ -13,6 +13,10 @@ function montarAdapter(url: string): PrismaMariaDb {
     password: decodeURIComponent(parsed.password),
     database,
     charset: 'utf8mb4',
+    // MySQL 8.4 usa caching_sha2_password: sem TLS, o driver precisa buscar a
+    // chave RSA do servidor. Sem isso, a conexão falha quando o MySQL reinicia e
+    // perde o cache de autenticação. Aceitável só porque a rede Docker é interna.
+    allowPublicKeyRetrieval: true,
     // InnoDB usa REPEATABLE READ por padrão. O compare-and-swap do assumir
     // atendimento depende de o UPDATE reavaliar o WHERE contra a linha já
     // gravada — comportamento de READ COMMITTED. A variável vai em cada

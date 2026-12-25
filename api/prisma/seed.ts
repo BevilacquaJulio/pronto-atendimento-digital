@@ -46,8 +46,12 @@ if (!ambienteSeed.success) {
   throw new Error(`Ambiente inválido para o seed de demonstração.\n${problemas}`);
 }
 
+// Mesmo motivo do PrismaService: autenticação do MySQL 8.4 sem TLS.
+const databaseUrl = new URL(ambienteSeed.data.DATABASE_URL);
+databaseUrl.searchParams.set('allowPublicKeyRetrieval', 'true');
+
 const prisma = new PrismaClient({
-  adapter: new PrismaMariaDb(ambienteSeed.data.DATABASE_URL),
+  adapter: new PrismaMariaDb(databaseUrl.toString()),
 });
 
 // A senha existe apenas no ambiente local ignorado pelo Git. O repositório
